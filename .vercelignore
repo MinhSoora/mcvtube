@@ -1,0 +1,5 @@
+# Keep the Node bridge and local-only files out of the Vercel upload (scripts/build-static.js IS needed)
+bridge.js
+deploy
+start.bat
+data

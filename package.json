@@ -1,0 +1,21 @@
+{
+  "name": "minecraft-vtuber",
+  "version": "1.0.0",
+  "description": "Minecraft VTuber Studio: webcam tracking in Chrome drives a 3D Minecraft avatar shown in OBS",
+  "scripts": {
+    "start": "node bridge.js",
+    "test:bridge": "node scripts/test-bridge.js",
+    "test:link": "node scripts/test-link.mjs",
+    "check": "node scripts/check.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node scripts/build-static.js"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.2.3",
+    "lil-gui": "^0.21.0",
+    "three": "^0.187.0",
+    "ws": "^8.23.1"
+  },
+  "private": true
+}

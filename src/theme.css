@@ -1,0 +1,147 @@
+/* Sakura theme: white + light pink studio. Applies to the control page only.
+   /overlay (class "overlay-mode" on <html> and <body>) stays fully transparent and shows only the model. */
+:root {
+  color-scheme: light;
+  --white: #ffffff;
+  --pink-25: #fffafc;
+  --pink-50: #fff3f8;
+  --pink-100: #ffe6ef;
+  --pink-200: #ffd0e1;
+  --pink-300: #fbb1cc;
+  --pink-400: #f283ab;
+  --pink-500: #e0568c;
+  --pink-600: #c93c75;      /* white text on this passes 4.5:1 */
+  --ink: #3a2832;           /* body text, ~12:1 on white */
+  --ink-soft: #7a5f6c;      /* secondary text, ~5:1 on white */
+  --ok: #2f9e6b; --warn: #d9822b; --err: #d43f5a;
+  --radius: 14px; --radius-sm: 9px;
+  --shadow: 0 6px 24px rgba(201, 60, 117, .14), 0 1px 3px rgba(58, 40, 50, .08);
+  --shadow-lg: 0 14px 40px rgba(201, 60, 117, .2), 0 2px 6px rgba(58, 40, 50, .1);
+  --font: 'Segoe UI', 'Be Vietnam Pro', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.45 var(--font); color: var(--ink); background: var(--pink-50); }
+/* Behind the 3D canvas (only visible while it loads). */
+html:not(.overlay-mode) body { background: radial-gradient(1200px 700px at 20% 0%, var(--pink-100), transparent 60%), var(--pink-25); }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#bg { position: fixed; inset: 0; overflow: hidden; display: none; }
+#bg .bg-img, #bg video { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- floating panels (HUD) ---------- */
+.hud { position: fixed; z-index: 5; }
+.panel, #status, #mic, #fps, #bridge, #preview, #face-editor {
+  background: rgba(255, 255, 255, .92); color: var(--ink);
+  border: 1px solid var(--pink-200); border-radius: var(--radius); box-shadow: var(--shadow);
+  backdrop-filter: blur(8px);
+}
+#status { left: 12px; top: 12px; padding: 7px 13px; font-size: 12.5px; max-width: 46vw; font-weight: 500; }
+#status .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; background: #bda8b3; vertical-align: 0; box-shadow: 0 0 0 3px rgba(189, 168, 179, .25); }
+#status.ok .dot { background: var(--ok); box-shadow: 0 0 0 3px rgba(47, 158, 107, .22); }
+#status.warn .dot { background: var(--warn); box-shadow: 0 0 0 3px rgba(217, 130, 43, .22); }
+#status.err .dot { background: var(--err); box-shadow: 0 0 0 3px rgba(212, 63, 90, .22); }
+
+#bridge { right: 12px; bottom: 12px; padding: 7px 13px; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+#bridge:hover { background: var(--pink-50); border-color: var(--pink-300); }
+#bridge .dot { width: 9px; height: 9px; border-radius: 50%; background: #bda8b3; }
+#bridge.ok .dot { background: var(--ok); } #bridge.warn .dot { background: var(--warn); } #bridge.err .dot { background: var(--err); }
+
+#toast { left: 50%; bottom: 26px; transform: translateX(-50%) translateY(8px); padding: 10px 18px; max-width: min(640px, 90vw); border-radius: 999px; background: var(--pink-600); color: #fff; font-weight: 500; box-shadow: var(--shadow-lg); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; text-align: center; }
+#toast.show { opacity: 1; transform: translateX(-50%); }
+#toast.error { background: var(--err); }
+
+#fps { top: 12px; left: 50%; transform: translateX(-50%); padding: 5px 12px; font: 12px/1.3 ui-monospace, Consolas, monospace; display: none; white-space: nowrap; }
+#fps b { color: var(--pink-600); font-weight: 700; } #fps .sep { color: var(--pink-300); margin: 0 8px; }
+
+#drop { inset: 0; display: none; place-items: center; background: rgba(255, 243, 248, .88); border: 3px dashed var(--pink-400); color: var(--pink-600); font-size: 22px; font-weight: 600; z-index: 20; text-align: center; padding: 24px; }
+#drop.show { display: grid; }
+
+#preview { left: 12px; bottom: 12px; width: 220px; overflow: hidden; background: #000; display: none; position: fixed; padding: 0; border: 2px solid var(--white); outline: 1px solid var(--pink-200); }
+#preview video { width: 100%; display: block; }
+#preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#preview.mirror video, #preview.mirror canvas { transform: scaleX(-1); }
+#preview .tag { position: absolute; left: 8px; top: 7px; max-width: calc(100% - 16px); font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: var(--ink); font-weight: 500; }
+#preview .tag.lost { color: #a85a10; background: #fff1de; }
+
+#mic { left: 12px; top: 52px; width: 240px; padding: 9px 12px 10px; font-size: 12px; display: none; }
+#mic .row { display: flex; justify-content: space-between; font-weight: 600; }
+#mic .row span:last-child { color: var(--pink-600); font-weight: 500; }
+#mic .bar { position: relative; height: 9px; margin-top: 6px; border-radius: 6px; background: var(--pink-100); overflow: hidden; }
+#mic .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--pink-300), var(--pink-500) 70%, var(--pink-600)); }
+#mic .tick { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink-soft); }
+#mic .tick.loud { background: var(--err); }
+#mic .meter { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
+#mic .meter .bar { flex: 1; margin-top: 0; }
+
+/* ---------- face editor dialog ---------- */
+#face-editor { left: 12px; top: 120px; width: 304px; padding: 12px 14px 14px; display: none; z-index: 8; max-height: calc(100vh - 140px); overflow-y: auto; box-shadow: var(--shadow-lg); }
+#face-editor button, #face-editor select { font: inherit; font-size: 12px; color: var(--ink); background: var(--pink-50); border: 1px solid var(--pink-200); border-radius: var(--radius-sm); padding: 5px 9px; cursor: pointer; transition: background .15s, border-color .15s; }
+#face-editor button:hover, #face-editor select:hover { background: var(--pink-100); border-color: var(--pink-300); }
+#face-editor button.on { background: var(--pink-600); border-color: var(--pink-600); color: #fff; }
+#face-editor button:focus-visible, #face-editor select:focus-visible, #bridge:focus-visible { outline: 2px solid var(--pink-500); outline-offset: 2px; }
+.fe-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 9px; }
+.fe-head b { font-size: 14.5px; } .fe-sub { color: var(--ink-soft); font-size: 11px; flex: 1; }
+#face-editor .fe-x { padding: 1px 8px; }
+.fe-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.fe-help { margin: 9px 0; color: var(--ink-soft); font-size: 11.5px; min-height: 30px; }
+.fe-canvas-wrap { display: grid; place-items: center; padding: 7px; background: repeating-conic-gradient(var(--pink-100) 0 25%, var(--white) 0 50%) 0 0/16px 16px; border: 1px solid var(--pink-200); border-radius: var(--radius-sm); }
+.fe-canvas-wrap canvas { width: 272px; height: 272px; image-rendering: pixelated; cursor: crosshair; touch-action: none; border-radius: 3px; }
+.fe-tools, .fe-row { display: flex; gap: 6px; align-items: center; margin-top: 9px; }
+.fe-row { justify-content: space-between; font-size: 11.5px; }
+.fe-color { width: 36px; height: 28px; padding: 0; border: 1px solid var(--pink-200); border-radius: 7px; background: none; cursor: pointer; margin-left: auto; }
+.fe-swatches { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+#face-editor .fe-swatches button { width: 21px; height: 21px; padding: 0; border: 1px solid rgba(58, 40, 50, .25); border-radius: 6px; }
+.fe-hint { color: var(--ink-soft); font-size: 11px; margin: 9px 0 0; }
+.fe-row input[type=checkbox] { accent-color: var(--pink-600); }
+
+/* ---------- lil-gui settings panel ---------- */
+.lil-gui.root {
+  --background-color: rgba(255, 255, 255, .95); --text-color: var(--ink); --title-background-color: var(--pink-100); --title-text-color: var(--pink-600);
+  --widget-color: var(--pink-50); --hover-color: var(--pink-100); --focus-color: var(--pink-200);
+  --number-color: var(--pink-600); --string-color: var(--pink-600);
+  --font-family: var(--font); --font-size: 12.5px; --input-font-size: 12.5px; --widget-height: 26px; --name-width: 44%;
+  --padding: 6px; --spacing: 5px; --slider-knob-width: 3px;
+  max-height: calc(100vh - 24px); overflow-y: auto; top: 12px !important; right: 12px !important;
+  border: 1px solid var(--pink-200); border-radius: var(--radius); box-shadow: var(--shadow-lg); backdrop-filter: blur(8px);
+  scrollbar-color: var(--pink-300) transparent;
+}
+.lil-gui.root > .title { background: linear-gradient(90deg, var(--pink-200), var(--pink-100)); color: var(--pink-600); font-weight: 700; border-radius: var(--radius) var(--radius) 0 0; padding: 0 12px; height: 36px; line-height: 36px; }
+.lil-gui .title { font-weight: 600; }
+.lil-gui .children { border-left: 2px solid var(--pink-200); }
+.lil-gui .controller { min-height: var(--widget-height); height: auto; padding: 2px var(--padding); }
+.lil-gui .controller .name { white-space: normal; line-height: 1.25; padding-right: 8px; color: var(--ink); }
+.lil-gui .controller.disabled { opacity: .9; }
+.lil-gui .controller.disabled input { color: var(--ink-soft); background: transparent; }
+.lil-gui .controller input, .lil-gui .controller select, .lil-gui .controller button { border-radius: var(--radius-sm); }
+.lil-gui .controller.function button { background: var(--white); border: 1px solid var(--pink-200); color: var(--ink); font-weight: 500; transition: background .15s, border-color .15s; }
+.lil-gui .controller.function button:hover { background: var(--pink-100); border-color: var(--pink-300); }
+.lil-gui .controller.function button:active { background: var(--pink-600); color: #fff; }
+.lil-gui .controller.boolean input[type=checkbox] { accent-color: var(--pink-600); }
+.lil-gui .controller.number .slider { border-radius: var(--radius-sm); background: var(--pink-100); }
+.lil-gui .controller.number .fill { background: var(--pink-400); border-right-color: var(--pink-600); }
+.lil-gui input:focus-visible, .lil-gui select:focus-visible, .lil-gui button:focus-visible { outline: 2px solid var(--pink-500); outline-offset: 1px; }
+
+/* ---------- OBS overlay: nothing but the model on a transparent page ----------
+   Keyed to the class on <html> (set by an inline script before first paint), so it holds even if studio.js is slow or fails. */
+html.overlay-mode, html.overlay-mode body, body.overlay-mode { background: transparent !important; }
+html.overlay-mode .lil-gui, html.overlay-mode .hud, html.overlay-mode #face-editor,
+body.overlay-mode .lil-gui, body.overlay-mode .hud, body.overlay-mode #face-editor { display: none !important; }
+html.overlay-mode #stage { cursor: default; background: transparent; }
+body.hide-ui .lil-gui.root, body.hide-ui .hud:not(#toast):not(.keep) { display: none !important; }
+
+/* ---------- lock-POV button ---------- */
+#lock { right: 12px; bottom: 56px; padding: 7px 13px; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer;
+  background: rgba(255,255,255,.92); color: var(--ink); border: 1px solid var(--pink-200); border-radius: var(--radius); box-shadow: var(--shadow); backdrop-filter: blur(8px); }
+#lock:hover { background: var(--pink-50); border-color: var(--pink-300); }
+#lock.locked { background: var(--pink-600); color: #fff; border-color: var(--pink-600); }
+#lock:focus-visible { outline: 2px solid var(--pink-500); outline-offset: 2px; }
+
+/* ---------- /obs page: transparent, only the model; a small helper panel when the camera needs attention ---------- */
+html.obs-preview body, html.obs-preview.overlay-mode body {
+  background: repeating-conic-gradient(#d9d9d9 0 25%, #f4f4f4 0 50%) 0 0 / 24px 24px !important;
+}
+#obs-panel { position: fixed; left: 12px; top: 12px; z-index: 6; max-width: min(420px, 90vw); padding: 10px 12px; font-size: 12.5px;
+  background: rgba(255,255,255,.95); color: var(--ink); border: 1px solid var(--pink-200); border-radius: var(--radius); box-shadow: var(--shadow); }
+#obs-panel[hidden] { display: none; }
+#obs-panel .row { display: flex; gap: 6px; margin-top: 8px; }
+#obs-panel select { flex: 1; min-width: 0; }
+#obs-panel .hint { margin-top: 8px; color: var(--ink-soft); line-height: 1.35; }
