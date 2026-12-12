@@ -115,7 +115,7 @@ export const DEFAULTS = () => ({
     lights: DEFAULT_LIGHTS(),
   },
   scene: {
-    background: 'color',     // color | image | transparent | green
+    background: 'transparent', // transparent | color | image | green (chroma key)
     bgColor: '#ffeef5',
     chromaPreset: 'green',   // green | blue | red | magenta | custom (the colour used by the chroma-key background)
     chromaColor: '#00ff00',

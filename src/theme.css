@@ -145,3 +145,17 @@ html.obs-preview body, html.obs-preview.overlay-mode body {
 #obs-panel .row { display: flex; gap: 6px; margin-top: 8px; }
 #obs-panel select { flex: 1; min-width: 0; }
 #obs-panel .hint { margin-top: 8px; color: var(--ink-soft); line-height: 1.35; }
+
+/* ---------- camera warning (stays until the webcam works) + transparent page background ---------- */
+#cam-alert { position: fixed; z-index: 20; left: 50%; top: 64px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center;
+  max-width: min(640px, 92vw); padding: 10px 14px; background: var(--err); color: #fff; font-weight: 500; font-size: 13px; border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+#cam-alert[hidden] { display: none; }
+#cam-alert button { flex: none; font: inherit; padding: 4px 12px; border-radius: var(--radius-sm); border: 1px solid #fff; background: transparent; color: #fff; cursor: pointer; }
+html.overlay-mode #cam-alert { display: none; }
+html:not(.overlay-mode) body.transparent-bg { background: repeating-conic-gradient(#e6e0e3 0 25%, #f7f3f5 0 50%) 0 0 / 24px 24px; }
+
+#ui-toggle { position: fixed; z-index: 7; left: 50%; transform: translateX(-50%); top: 12px; padding: 7px 13px; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer;
+  background: rgba(255,255,255,.92); color: var(--ink); border: 1px solid var(--pink-200); border-radius: var(--radius); box-shadow: var(--shadow); backdrop-filter: blur(8px); }
+#ui-toggle:hover { background: var(--pink-50); border-color: var(--pink-300); }
+body.hide-ui #ui-toggle { opacity: .35; } body.hide-ui #ui-toggle:hover { opacity: 1; }
+html.overlay-mode #ui-toggle { display: none; }

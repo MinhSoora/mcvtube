@@ -107,6 +107,9 @@ class App {
     this.gui = buildGui(this);
     $('bridge').onclick = () => this.showObsGuide();
     $('lock').onclick = () => this.toggleLock();
+    $('ui-toggle').onclick = () => this.toggleUi();
+    this.toggleUi(document.body.classList.contains('hide-ui'));
+    $('cam-alert-retry').onclick = () => this.ensureCamera();
     this.updateLockUi();
     this.setupInput();
     this.setupBackgroundTicks();
@@ -117,8 +120,16 @@ class App {
     // Load the tracking model in the background so the page appears immediately.
     this.trackerReady = this.tracker.init().then(() => this.applyArms()).catch((e) => { console.error(e); this.status(t('status.trackLoadFail', { msg: e.message }), 'err'); throw e; });
     // Turn the webcam/mic back on if they were on last time.
-    if (this.settings.tracking.autoStart || new URLSearchParams(location.search).has('autostart')) this.startCamera();
+    this.ensureCamera();   // ask for the webcam right away and keep warning until it works
     if (this.settings.audio.autoStart) this.startMic();
+  }
+
+  /** Hide / show the settings panel, webcam preview and other panels (button bottom left, or key H). */
+  toggleUi(hide) {
+    const on = document.body.classList.toggle('hide-ui', hide);
+    const b = $('ui-toggle');
+    b.textContent = t(on ? 'ui.show' : 'ui.hide');
+    b.title = t('tip.ui');
   }
 
   // ---------------------------------------------------------------- lock POV
@@ -132,6 +143,7 @@ class App {
     this.toast(t(sc.lockCamera ? 'toast.lockOn' : 'toast.lockOff'));
   }
   updateLockUi() {
+    document.body.classList.toggle('transparent-bg', this.settings.scene.background === 'transparent');
     const b = $('lock'), on = this.settings.scene.lockCamera;
     if (!b) return;
     b.classList.toggle('locked', on);
@@ -175,13 +187,15 @@ class App {
       panel.hidden = inObs && this.tracker.running;   // inside OBS stay out of the way once it works
     };
     sel.onchange = () => { store('mcvt.obsCam', sel.value); this.settings.tracking.deviceId = sel.value; this.startCamera(); };
-    $('obs-retry').onclick = () => this.startCamera();
+    $('obs-retry').onclick = () => this.ensureCamera();
     panel.hidden = false;
 
     this.trackerReady = this.tracker.init().then(() => this.applyArms()).catch((e) => { console.error(e); this.status(t('status.trackLoadFail', { msg: e.message }), 'err'); throw e; });
     this.settings.tracking.deviceId = saved();
     this.status(t('status.starting'), 'warn');
-    let ok = await this.startCamera();
+    if (this.shared?.mic) this.startMic();
+    await this.ensureCamera();
+    let ok = this.tracker.running;
     // First run: pick the camera the link was made with (device ids differ between browsers, names do not).
     const want = (this.shared?.cam || '').toLowerCase();
     if (ok && want && !saved()) {
@@ -191,7 +205,6 @@ class App {
       if (hit && hit.deviceId !== cur) { this.settings.tracking.deviceId = hit.deviceId; ok = await this.startCamera(); }
     }
     this.obsPanelUpdate();
-    if (this.shared?.mic) this.startMic();
   }
 
   // ---------------------------------------------------------------- OBS link
@@ -488,7 +501,26 @@ class App {
   resetSkin() { clearStoredSkin(); this.skin = defaultSkin(); this.regenerateFaces(); this.rebuildModel(); this.save(); this.toast(t('toast.builtinSkin')); }
 
   // ---------------------------------------------------------------- webcam
-  async toggleCamera() { if (this.tracker.running) this.stopCamera(); else this.startCamera(); }
+  async toggleCamera() { if (this.tracker.running) this.stopCamera(); else this.ensureCamera(); }
+  /** Keep trying to open the webcam (every 3 s) and show a banner until it works or the user switches it off. */
+  async ensureCamera() {
+    this.camWanted = true;
+    if (this._ensuring) return;
+    this._ensuring = true;
+    try {
+      while (this.camWanted && !this.tracker.running) {
+        if (await this.startCamera()) break;
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+    } finally { this._ensuring = false; }
+  }
+  /** Persistent camera warning (null hides it). */
+  camAlert(msg) {
+    const el = $('cam-alert');
+    if (!el) return;
+    el.hidden = !msg;
+    if (msg) $('cam-alert-text').textContent = t('cam.alert') + msg;
+  }
   async startCamera() {
     try {
       this.status(t('status.starting'), 'warn');
@@ -501,6 +533,7 @@ class App {
       }
       this.camButton?.name(t('trk.stop'));
       this.settings.tracking.autoStart = true; this.save();
+      this.camAlert(null);
       this.applyScene();
       const cams = await FaceTracker.cameras();
       const opts = { [t('cam.default')]: '' };
@@ -510,8 +543,12 @@ class App {
       return true;
     } catch (e) {
       console.error(e);
-      const msg = e.name === 'NotAllowedError' ? t('status.camDenied') : t('status.camError', { msg: e.message });
+      const msg = e.name === 'NotAllowedError' ? t('status.camDenied')
+        : e.name === 'NotFoundError' ? t('status.camNone')
+        : e.name === 'NotReadableError' ? t('status.camBusy')
+        : t('status.camError', { msg: e.message });
       this.status(msg, 'err');
+      this.camAlert(msg);
       this.obsPanelUpdate?.();
       return false;
     }
@@ -530,6 +567,8 @@ class App {
     this.reconnecting = false;
   }
   stopCamera() {
+    this.camWanted = false;
+    this.camAlert(null);
     this.tracker.stop();
     this.filter.reset();
     this.armFilter.reset();
@@ -719,7 +758,7 @@ class App {
     });
     window.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT') return;
-      if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('hide-ui');
+      if (e.key === 'h' || e.key === 'H') this.toggleUi();
       if (e.key === 'c' || e.key === 'C') this.calibrate();
       if (e.key === 'l' || e.key === 'L') this.toggleLock();
     });

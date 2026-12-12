@@ -34,9 +34,11 @@
     <div class="meter" data-m="face" data-i18n-title="app.faceMouthLevel"><span>🙂</span><div class="bar"><div class="fill"></div><div class="tick quiet"></div><div class="tick loud"></div></div></div>
   </div>
   <div id="preview" class="hud"><video id="video" playsinline muted></video><canvas id="overlay"></canvas><span class="tag" id="preview-tag" data-i18n="app.webcamTag">webcam</span></div>
+  <button id="ui-toggle" type="button"></button>
   <button id="lock" class="hud" type="button"></button>
   <button id="bridge" class="hud" type="button"><span class="dot"></span><span id="bridge-text">OBS</span></button>
   <div id="fps" class="hud"></div>
+  <div id="cam-alert" role="alert" hidden><span id="cam-alert-text"></span><button id="cam-alert-retry" type="button" data-i18n="obs.retry"></button></div>
   <div id="obs-panel" hidden>
     <div id="obs-status"></div>
     <div class="row"><select id="obs-cam"></select><button id="obs-retry" type="button" data-i18n="obs.retry"></button></div>
