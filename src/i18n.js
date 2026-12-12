@@ -146,6 +146,21 @@ const vi = {
   'tip.model.elbows': 'Cho phép cẳng tay gập lại khi theo dõi tay.',
 
   // ------------------------------------------------------------------ GUI: faces
+  'mouth.width': 'Miệng: độ rộng (%)',
+  'tip.mouth.width': 'Phóng to/thu nhỏ chiều ngang của miệng cho vừa skin.',
+  'mouth.height': 'Miệng: độ cao nét miệng (%)',
+  'tip.mouth.height': 'Phóng to/thu nhỏ chiều dọc (độ mở) của miệng.',
+  'mouth.offsetY': 'Miệng: vị trí lên/xuống',
+  'tip.mouth.offsetY': 'Dịch miệng xuống (+) hoặc lên (−), tính theo ô pixel Minecraft; chỉnh được lẻ.',
+  'mouth.offsetX': 'Miệng: vị trí trái/phải',
+  'tip.mouth.offsetX': 'Dịch miệng sang trái/phải, tính theo ô pixel Minecraft.',
+  'mouth.layer': 'Miệng: lớp vẽ',
+  'tip.mouth.layer': 'Nếu skin có lớp ngoài (mũ/râu/khẩu trang) che mất miệng, chọn “Trên cùng” để miệng luôn hiện.',
+  'mouth.layerTop': 'Trên cùng (luôn hiện)',
+  'mouth.layerAuto': 'Tự động (theo skin)',
+  'mouth.layerInner': 'Lớp trong',
+  'mouth.layerOuter': 'Lớp ngoài',
+  'mouth.reset': '↺ Đặt lại miệng',
   'faces.open': '✏️ Mở trình chỉnh sửa khuôn mặt',
 
   // ------------------------------------------------------------------ GUI: nametag
@@ -326,8 +341,10 @@ const vi = {
   'obs.linkCopy': '🔗 Sao chép link OBS (trang /obs, nền trong suốt)',
   'tip.obs.linkCopy': 'Tạo link Browser Source từ trang này: giữ skin, cài đặt và góc nhìn hiện tại, tự bật webcam trong OBS. Không cần chạy bridge. Đổi cài đặt thì sao chép link mới.',
   'obs.linkOpen': '👁 Mở thử trang OBS',
+  'obs.panelTitle': 'Cài đặt nguồn OBS',
+  'obs.camera': 'Camera',
   'obs.retry': 'Thử lại',
-  'obs.panelHint': 'Trang OBS: nền trong suốt, chỉ có nhân vật. Trong OBS bấm chuột phải nguồn → Tương tác để đổi camera.',
+  'obs.panelHint': 'Nền luôn trong suốt (không cần Chroma Key). Trong OBS: chuột phải nguồn → Tương tác, rê chuột vào góc trên-trái rồi bấm ⚙ để mở bảng này. Thay đổi được nhớ riêng cho nguồn này.',
   'toast.obsLinkCopied': 'Đã sao chép link OBS (~{n} KB). Dán vào Browser Source trong OBS.',
   'toast.obsLinkFail': 'Không tạo được link OBS: {msg}',
   'obs.copy': '📋 Sao chép URL overlay',

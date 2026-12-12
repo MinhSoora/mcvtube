@@ -2,7 +2,7 @@
 // Units: 1 world unit = 1 Minecraft pixel. The model faces +Z, Y is up,
 // feet at y = 0. The character's right side is at -X.
 import * as THREE from 'three';
-import { composeState } from './faces.js';
+import { composeState, composeScale } from './faces.js';
 import { Nametag } from './nametag.js';
 
 /**
@@ -279,7 +279,7 @@ export class Avatar {
     let geo = this.faceCache.get(key);
     if (!geo) {
       const data = composeState(this.skin, this.settings, state);
-      geo = buildPart(this.headDef, { ...this.skin, data }, this.opts);
+      geo = buildPart(this.headDef, { ...this.skin, data, scale: composeScale(this.skin, this.settings) }, this.opts);
       this.faceCache.set(key, geo);
     }
     this.meshes.head.geometry = geo;

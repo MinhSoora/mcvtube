@@ -161,7 +161,7 @@ export class FaceEditor {
     if (!this.open) return;
     const { skin, settings } = this.app;
     const s = skin.scale;
-    const data = composeState(skin, settings, STATE_FOR_TAB[this.tab]);
+    const data = composeState(skin, settings, STATE_FOR_TAB[this.tab], true);
     this.faceImage = visibleFace(data, s, settings.model.showOuter);
     const tmp = (this._tmp ||= document.createElement('canvas'));
     tmp.width = tmp.height = 8 * s;

@@ -1,4 +1,5 @@
 # Minecraft VTuber Engine
+## Original Project: https://github.com/niam-n/minecraft-vtuber
 
 > 🇻🇳 Hướng dẫn tiếng Việt (kiến trúc Chrome → OBS, cài đặt, host tĩnh, kiểm thử): xem [README.vi.md](README.vi.md). The studio UI is now in Vietnamese with a white-pink Sakura theme.
 
@@ -189,3 +190,5 @@ Tuning for a public server (environment variables, also settable in the systemd 
 - **`/obs` page (works on Vercel, no bridge needed)**: in the OBS folder click **Copy OBS link**, then in OBS add a *Browser* source and paste it. The page is transparent with only the character, keeps your skin, settings and locked view (all stored in the link after `#c=`), and starts its own webcam (and mic if it was on). To choose a different camera in OBS: right-click the source → *Interact*. Changed something? Copy the link again.
 
 **Camera**: the webcam is requested as soon as the page opens. If it cannot be opened (permission denied, no camera, camera busy) a red banner stays on screen and the app retries every 3 seconds. The default background is now transparent (shown as a checkerboard on the main page), so the `/obs` Browser Source needs no Chroma Key.
+
+**Mouth fit**: *Faces* has Mouth width / height (%), up-down and left-right position (fractions of a Minecraft pixel) and a layer choice. "Top" paints the mouth on both skin layers so a hat/beard/mask layer can never hide it.
