@@ -2,6 +2,7 @@
 import { FaceLandmarker, PoseLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
 import * as THREE from 'three';
 
+
 const WASM = '/node_modules/@mediapipe/tasks-vision/wasm';
 const LOCAL_MODEL = '/models/face_landmarker.task';
 const REMOTE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
@@ -31,6 +32,7 @@ export class FaceTracker {
     this._m = new THREE.Matrix4();
     this._e = new THREE.Euler();
     this._q = new THREE.Quaternion();
+    this.camQ = new THREE.Quaternion();                 // see camtilt.js
     this._p = new THREE.Vector3();
     this._s = new THREE.Vector3();
   }
@@ -165,11 +167,13 @@ export class FaceTracker {
     if (!res.facialTransformationMatrixes?.length) { this.raw = null; return true; }
     this._m.fromArray(res.facialTransformationMatrixes[0].data);
     this._m.decompose(this._p, this._q, this._s);
+    const rawQ = this._q.clone();                       // before the camera-placement correction
+    this._q.premultiply(this.camQ); this._p.applyQuaternion(this.camQ);
     this._e.setFromQuaternion(this._q, 'YXZ');
     const bs = {};
     for (const c of res.faceBlendshapes?.[0]?.categories ?? []) bs[c.categoryName] = c.score;
     this.raw = {
-      yaw: this._e.y, pitch: this._e.x, roll: this._e.z,
+      yaw: this._e.y, pitch: this._e.x, roll: this._e.z, rawQ, rawP: this._p.clone(),
       x: this._p.x, y: this._p.y, z: this._p.z,            // centimetres-ish, camera space
       blinkL: bs.eyeBlinkLeft ?? 0, blinkR: bs.eyeBlinkRight ?? 0,  // subject's own left/right
       jaw: bs.jawOpen ?? 0,

@@ -14,6 +14,7 @@ import { Background, loadBackgroundFile, saveBackgroundFile } from './background
 import { fetchState, fetchBackground, uploadBackground, deleteBackground, Link, packPose, BRIDGE_ORIGIN, ROOM } from './sync.js';
 import { prepareSkin, loadImage } from './skin.js';
 import { t, translatePage } from './i18n.js';
+import { camQuat } from './camtilt.js';
 import { encodeShare, decodeShare, codeFromHash } from './share.js';
 
 const $ = (id) => document.getElementById(id);
@@ -60,6 +61,7 @@ class App {
     this.stage.scene.add(this.avatar.root);
     this.stage.scene.add(this.avatar.nametag.group);
     this.tracker = new FaceTracker($('video'));
+    this.applyTilt();
     this.tracker.onEnded = () => this.reconnectCamera();
     this.filter = new PoseFilter();
     this.armFilter = new ArmFilter();
@@ -630,6 +632,23 @@ class App {
       : pose.lost ? t('preview.lostHold') : t('preview.noFace');
     if (tag.textContent !== text) tag.textContent = text;
     tag.classList.toggle('lost', lost);
+  }
+
+  /** Push the camera-placement angles into the tracker. */
+  applyTilt() { camQuat(this.settings.tracking, this.tracker.camQ); }
+  /** Work out the camera angles from the current pose: "I am looking straight at the screen right now". */
+  calibrateCamera() {
+    const r = this.tracker.raw;
+    if (!r?.rawQ) return this.toast(t('toast.calibrateFirst'), true);
+    const tr = this.settings.tracking, D = THREE.MathUtils.radToDeg;
+    const e = new THREE.Euler().setFromQuaternion(r.rawQ.clone().invert(), 'YXZ');
+    tr.camPitch = +D(e.x).toFixed(1); tr.camYaw = +D(e.y).toFixed(1); tr.camRoll = +D(e.z).toFixed(1);
+    this.applyTilt();
+    const p = r.rawP.clone().applyQuaternion(this.tracker.camQ);
+    tr.neutral = { yaw: 0, pitch: 0, roll: 0, x: p.x, y: p.y };
+    this.gui?.controllersRecursive().forEach((c) => c.updateDisplay());
+    this.save();
+    this.toast(t('toast.camCalibrated', { yaw: tr.camYaw, pitch: tr.camPitch, roll: tr.camRoll }));
   }
 
   calibrate() {

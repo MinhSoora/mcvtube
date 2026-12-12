@@ -78,6 +78,11 @@ export function buildGui(app) {
   app.camButton.name(t(app.tracker.running ? 'trk.stop' : 'trk.start'));
   app.deviceCtrl = named(fTrack.add(s.tracking, 'deviceId', { [t('cam.default')]: '' }).onChange(() => { save(); if (app.tracker.running) app.startCamera(); }), 'trk.device');
   named(fTrack.add({ cal: () => app.calibrate() }, 'cal'), 'trk.calibrate');
+  const tilt = () => { app.applyTilt(); save(); };
+  named(fTrack.add({ cal: () => app.calibrateCamera() }, 'cal'), 'trk.camAuto');
+  named(fTrack.add(s.tracking, 'camYaw', -80, 80, 0.5).onChange(tilt), 'trk.camYaw');
+  named(fTrack.add(s.tracking, 'camPitch', -60, 60, 0.5).onChange(tilt), 'trk.camPitch');
+  named(fTrack.add(s.tracking, 'camRoll', -60, 60, 0.5).onChange(tilt), 'trk.camRoll');
   named(fTrack.add(s.tracking, 'showPreview').onChange(() => { app.applyScene(); save(); }), 'trk.showPreview');
   named(fTrack.add(s.tracking, 'overlay', { [t('trk.ovContours')]: 'contours', [t('trk.ovMesh')]: 'mesh', [t('trk.ovPoints')]: 'points', [t('trk.ovOff')]: 'off' }).onChange(save), 'trk.overlay');
   named(fTrack.add(s.tracking, 'previewSize', { [t('trk.small')]: 'small', [t('trk.medium')]: 'medium', [t('trk.large')]: 'large' }).onChange(() => { app.applyScene(); save(); }), 'trk.previewSize');
@@ -104,6 +109,7 @@ export function buildGui(app) {
   named(fArms.add(s.arms, 'twistOffset', -180, 180, 5).onChange(save), 'arm.twistOffset');
   named(fArms.add(s.arms, 'depth', 0, 1.5, 0.05).onChange(save), 'arm.depth');
   named(fArms.add(s.arms, 'smoothing', 0, 0.95, 0.01).onChange(save), 'arm.smoothing');
+  named(fArms.add(s.arms, 'strict').onChange(save), 'arm.strict');
   named(fArms.add(s.arms, 'minVisibility', 0.2, 0.95, 0.01).onChange(save), 'arm.minVisibility');
   fArms.close();
 

@@ -58,6 +58,9 @@ export const DEFAULTS = () => ({
     deviceId: '',
     autoStart: false,
     neutral: { yaw: 0, pitch: 0, roll: 0, x: 0, y: 0 },
+    camYaw: 0,               // camera placement (degrees): camera left/right of the screen
+    camPitch: 0,             // camera above/below the screen
+    camRoll: 0,              // camera tilted sideways
   },
   arms: {
     enabled: true,
@@ -68,6 +71,7 @@ export const DEFAULTS = () => ({
     twistAmount: 1.0,
     twistOffset: 0,          // degrees, fine-tunes which way the palm (inner arm face) points
     smoothing: 0.55,
+    strict: true,            // hide arms whose detection looks wrong (impossible bone lengths, jumps, torso not seen)
     minVisibility: 0.6,      // below this an arm counts as out of view -> idle pose
   },
   obs: {
