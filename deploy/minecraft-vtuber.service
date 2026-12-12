@@ -1,0 +1,29 @@
+# systemd unit so the app keeps running after you log out and restarts if it crashes or the
+# VPS reboots.
+#
+# 1. Edit the paths, User and ALLOWED_ORIGINS below for your setup.
+# 2. Copy to /etc/systemd/system/minecraft-vtuber.service
+# 3. sudo systemctl daemon-reload
+# 4. sudo systemctl enable --now minecraft-vtuber
+# 5. Check it: sudo systemctl status minecraft-vtuber   /   journalctl -u minecraft-vtuber -f
+
+[Unit]
+Description=Minecraft VTuber Studio
+After=network.target
+
+[Service]
+Type=simple
+User=minecraft-vtuber
+WorkingDirectory=/opt/minecraft-vtuber
+Environment=ALLOWED_ORIGINS=https://your-domain.example
+Environment=PORT=8417
+# Optional tuning for a public server (defaults shown):
+# Environment=MAX_ROOMS=500
+# Environment=ROOM_TTL_HOURS=72
+# Environment=MAX_BACKGROUND_BYTES=60000000
+ExecStart=/usr/bin/node bridge.js
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

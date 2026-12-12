@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minecraft VTuber Studio</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' fill='%23e3b08a'/><rect width='8' height='2' fill='%233d2a1e'/><rect x='1' y='4' width='1' height='1' fill='%23fff'/><rect x='2' y='4' width='1' height='1' fill='%233b6fd1'/><rect x='5' y='4' width='1' height='1' fill='%233b6fd1'/><rect x='6' y='4' width='1' height='1' fill='%23fff'/></svg>">
+  <!-- Decide overlay mode before first paint so /overlay never flashes a coloured page. -->
+  <script>
+    if (/^\/(overlay|obs)/.test(location.pathname) || /[?&](overlay|obs)(=|&|$)/.test(location.search)) document.documentElement.classList.add('overlay-mode');
+    // Not inside OBS (a normal browser tab): draw a checkerboard so the transparent page is visible.
+    if (/^\/obs/.test(location.pathname) && !window.obsstudio) document.documentElement.classList.add('obs-preview');
+  </script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/node_modules/three/build/three.module.js",
+      "three/addons/": "/node_modules/three/examples/jsm/",
+      "lil-gui": "/node_modules/lil-gui/dist/lil-gui.esm.js",
+      "@mediapipe/tasks-vision": "/node_modules/@mediapipe/tasks-vision/vision_bundle.mjs"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="/node_modules/lil-gui/dist/lil-gui.min.css">
+  <link rel="stylesheet" href="/src/theme.css">
+</head>
+<body>
+  <div id="bg"></div>
+  <canvas id="stage"></canvas>
+  <div id="status" class="hud"><span class="dot"></span><span id="status-text" data-i18n="app.loading">Đang tải…</span></div>
+  <div id="mic" class="hud">
+    <div class="row"><span data-i18n="app.mouth">👄 Miệng</span><span id="mic-state">ngậm</span></div>
+    <div class="meter" data-m="mic" data-i18n-title="app.micLevel"><span>🎤</span><div class="bar"><div class="fill"></div><div class="tick quiet"></div><div class="tick loud"></div></div></div>
+    <div class="meter" data-m="face" data-i18n-title="app.faceMouthLevel"><span>🙂</span><div class="bar"><div class="fill"></div><div class="tick quiet"></div><div class="tick loud"></div></div></div>
+  </div>
+  <div id="preview" class="hud"><video id="video" playsinline muted></video><canvas id="overlay"></canvas><span class="tag" id="preview-tag" data-i18n="app.webcamTag">webcam</span></div>
+  <button id="ui-toggle" type="button"></button>
+  <button id="lock" class="hud" type="button"></button>
+  <button id="bridge" class="hud" type="button"><span class="dot"></span><span id="bridge-text">OBS</span></button>
+  <div id="fps" class="hud"></div>
+  <div id="cam-alert" role="alert" hidden><span id="cam-alert-text"></span><button id="cam-alert-retry" type="button" data-i18n="obs.retry"></button></div>
+  <div id="obs-panel" hidden>
+    <div id="obs-status"></div>
+    <div class="row"><select id="obs-cam"></select><button id="obs-retry" type="button" data-i18n="obs.retry"></button></div>
+    <div class="hint" data-i18n="obs.panelHint"></div>
+  </div>
+  <div id="toast" class="hud" role="status" aria-live="polite"></div>
+  <div id="drop" class="hud" data-i18n="app.dropHint">Thả ảnh skin PNG, ảnh/video nền hoặc tệp cài đặt vào đây</div>
+  <input id="file-skin" type="file" accept="image/png" hidden data-i18n-title="app.fileSkin">
+  <input id="file-bg" type="file" accept="image/*,video/*" hidden>
+  <input id="file-settings" type="file" accept="application/json,.json" hidden>
+  <script type="module" src="/src/studio.js"></script>
+</body>
+</html>
