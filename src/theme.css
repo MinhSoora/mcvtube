@@ -142,6 +142,9 @@ html.obs-preview body, html.obs-preview.overlay-mode body {
 #obs-panel { position: fixed; left: 12px; top: 12px; z-index: 6; max-width: min(420px, 90vw); padding: 10px 12px; font-size: 12.5px;
   background: rgba(255,255,255,.95); color: var(--ink); border: 1px solid var(--pink-200); border-radius: var(--radius); box-shadow: var(--shadow); }
 #obs-panel[hidden] { display: none; }
+#obs-panel .row { display: flex; gap: 6px; margin-top: 8px; }
+#obs-panel select { flex: 1; min-width: 0; }
+#obs-panel .hint { margin-top: 8px; color: var(--ink-soft); line-height: 1.35; }
 
 /* ---------- camera warning (stays until the webcam works) + transparent page background ---------- */
 #cam-alert { position: fixed; z-index: 20; left: 50%; top: 64px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center;
@@ -156,37 +159,3 @@ html:not(.overlay-mode) body.transparent-bg { background: repeating-conic-gradie
 #ui-toggle:hover { background: var(--pink-50); border-color: var(--pink-300); }
 body.hide-ui #ui-toggle { opacity: .35; } body.hide-ui #ui-toggle:hover { opacity: 1; }
 html.overlay-mode #ui-toggle { display: none; }
-
-/* ---------- /obs panel + self-drawn widgets (work in OBS Interact) ---------- */
-#obs-panel { top: 44px; width: min(330px, 92vw); max-height: calc(100vh - 56px); overflow-y: auto; }
-#obs-panel .w-title { font-weight: 600; margin-bottom: 6px; }
-#obs-panel .w-close { position: absolute; right: 8px; top: 6px; border: 0; background: transparent; cursor: pointer; font-size: 14px; color: var(--ink-soft); }
-#obs-panel .w-status { margin-bottom: 8px; color: var(--ink-soft); }
-#obs-panel .w-field { margin-top: 8px; }
-#obs-panel .w-label { display: block; font-size: 11.5px; color: var(--ink-soft); margin-bottom: 3px; }
-#obs-panel .w-row { display: flex; gap: 6px; align-items: center; }
-#obs-panel .w-row input[type=range] { flex: 1; min-width: 0; }
-#obs-panel .w-val { min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
-#obs-panel .w-check { display: block; margin-top: 8px; cursor: pointer; }
-#obs-panel .w-hint { margin-top: 8px; color: var(--ink-soft); line-height: 1.35; font-size: 11.5px; }
-#obs-panel .w-btn, .w-dd-btn, .w-dd-opt { font: inherit; cursor: pointer; border: 1px solid var(--pink-200); background: #fff; color: var(--ink); border-radius: var(--radius-sm); padding: 5px 10px; }
-#obs-panel .w-btn { margin-top: 8px; } #obs-panel .w-row .w-btn { margin-top: 0; flex: none; }
-#obs-panel .w-btn:hover, .w-dd-btn:hover, .w-dd-opt:hover { background: var(--pink-50); border-color: var(--pink-300); }
-.w-dd { position: relative; flex: 1; min-width: 0; }
-.w-dd-btn { width: 100%; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.w-dd-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 2px); max-height: 200px; overflow-y: auto; background: #fff; border: 1px solid var(--pink-300); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); }
-.w-dd-list[hidden] { display: none; }
-.w-dd-opt { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; }
-.w-dd-opt.on { background: var(--pink-100, #fde6ef); font-weight: 600; }
-.w-hex { margin-top: 6px; } .w-hex[hidden] { display: none; }
-.w-hex-row { display: flex; gap: 6px; align-items: center; }
-.w-hex-swatch { width: 26px; height: 26px; border-radius: 6px; border: 1px solid rgba(0,0,0,.3); flex: none; }
-.w-hex-input { flex: 1; min-width: 0; font: inherit; padding: 5px 8px; border: 1px solid var(--pink-200); border-radius: var(--radius-sm); font-family: ui-monospace, monospace; }
-.w-hex-input.bad { border-color: var(--err); background: #fff0f0; }
-.w-hex-presets { display: flex; gap: 6px; margin-top: 6px; }
-.w-hex-preset { width: 24px; height: 24px; border-radius: 6px; border: 1px solid rgba(0,0,0,.3); cursor: pointer; padding: 0; }
-/* invisible unless the pointer is over it, i.e. only reachable through OBS "Interact" */
-#obs-gear { position: fixed; z-index: 7; left: 0; top: 0; width: 34px; height: 34px; border: 0; border-radius: 0 0 10px 0; background: rgba(255,255,255,.85); color: #333; font-size: 17px; cursor: pointer; opacity: 0; }
-#obs-gear:hover { opacity: 1; } #obs-gear[hidden] { display: none; }
-#obs-panel { box-sizing: border-box; overflow-x: hidden; }
-#obs-panel .w-row .w-btn { padding: 5px 8px; }

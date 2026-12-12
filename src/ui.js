@@ -149,13 +149,6 @@ export function buildGui(app) {
   // ---- Faces
   const fFace = folder('f.faces');
   named(fFace.add({ open: () => app.editor.toggle(true) }, 'open'), 'faces.open');
-  const mouth = () => app.applyMouth();
-  named(fFace.add(s.face.mouth, 'width', 30, 250, 1).onChange(mouth), 'mouth.width');
-  named(fFace.add(s.face.mouth, 'height', 30, 250, 1).onChange(mouth), 'mouth.height');
-  named(fFace.add(s.face.mouth, 'offsetY', -3, 3, 0.05).onChange(mouth), 'mouth.offsetY');
-  named(fFace.add(s.face.mouth, 'offsetX', -3, 3, 0.05).onChange(mouth), 'mouth.offsetX');
-  named(fFace.add(s.face.mouth, 'layer', { [t('mouth.layerTop')]: 'top', [t('mouth.layerAuto')]: 'auto', [t('mouth.layerInner')]: 'inner', [t('mouth.layerOuter')]: 'outer' }).onChange(mouth), 'mouth.layer');
-  named(fFace.add({ reset: () => { Object.assign(s.face.mouth, { width: 100, height: 100, offsetX: 0, offsetY: 0, layer: 'top' }); fFace.controllersRecursive().forEach((c) => c.updateDisplay()); mouth(); } }, 'reset'), 'mouth.reset');
 
   // ---- Nametag
   const fTag = folder('f.nametag');

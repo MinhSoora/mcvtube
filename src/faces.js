@@ -28,62 +28,6 @@ function outerCovers(data, s, c, r, showOuter) {
   return showOuter && texel(data, (40 + c) * s, (8 + r) * s)[3] >= 128;
 }
 
-const MOUTH_DEFAULT = { width: 100, height: 100, offsetX: 0, offsetY: 0, layer: 'top' };
-const mouthCfg = (settings) => ({ ...MOUTH_DEFAULT, ...(settings.face.mouth || {}) });
-const mouthMoved = (m) => m.width !== 100 || m.height !== 100 || m.offsetX !== 0 || m.offsetY !== 0;
-
-/** Texels per Minecraft pixel of the composed head texture (up-sampled when the mouth is resized/moved so it can sit between pixels). */
-export function composeScale(skin, settings) {
-  return mouthMoved(mouthCfg(settings)) ? skin.scale * Math.max(1, Math.ceil(16 / skin.scale)) : skin.scale;
-}
-
-function upscale(img, k) {
-  if (k === 1) return img;
-  const out = new ImageData(img.width * k, img.height * k), W = out.width;
-  for (let y = 0; y < out.height; y++) for (let x = 0; x < W; x++) {
-    const a = (((y / k) | 0) * img.width + ((x / k) | 0)) * 4, b = (y * W + x) * 4;
-    out.data[b] = img.data[a]; out.data[b + 1] = img.data[a + 1]; out.data[b + 2] = img.data[a + 2]; out.data[b + 3] = img.data[a + 3];
-  }
-  return out;
-}
-
-/**
- * Paint a mouth patch with the user's size / position / layer settings.
- * The patch is a grid of 1-pixel squares; each square is scaled and moved around the mouth's centre
- * (the middle of everything painted in the quiet + loud mouths) and drawn as a rectangle of texels.
- * S = texels per Minecraft pixel of `out`; `orig` is the un-upscaled-or-not source used to see where the hat layer is.
- */
-function applyMouth(out, orig, S, patch, P, showOuter, cfg) {
-  if (!patch) return;
-  const cells = [...(P.mouthQuiet || []).keys(), ...(P.mouthLoud || []).keys()].filter((i) => P.mouthQuiet?.[i] || P.mouthLoud?.[i]);
-  if (!cells.length) return;
-  let c0 = 8, c1 = 0, r0 = 8, r1 = 0;
-  for (const i of cells) { const c = i % 8, r = i >> 3; c0 = Math.min(c0, c); c1 = Math.max(c1, c + 1); r0 = Math.min(r0, r); r1 = Math.max(r1, r + 1); }
-  const cx = (c0 + c1) / 2, cy = (r0 + r1) / 2, w = cfg.width / 100, h = cfg.height / 100;
-  const fill = (u0, v0, x0, y0, x1, y1, rgb) => {   // rectangle in face coordinates (0..8) on the layer at (u0, v0)
-    const X0 = Math.max(0, Math.round((u0 + x0) * S)), X1 = Math.min(out.width, Math.round((u0 + x1) * S));
-    const Y0 = Math.max(0, Math.round((v0 + y0) * S)), Y1 = Math.min(out.height, Math.round((v0 + y1) * S));
-    const minX = Math.round(u0 * S), maxX = Math.round((u0 + 8) * S), minY = Math.round(v0 * S), maxY = Math.round((v0 + 8) * S);
-    for (let y = Math.max(Y0, minY); y < Math.min(Y1, maxY); y++) for (let x = Math.max(X0, minX); x < Math.min(X1, maxX); x++) {
-      const k = (y * out.width + x) * 4;
-      out.data[k] = rgb[0]; out.data[k + 1] = rgb[1]; out.data[k + 2] = rgb[2]; out.data[k + 3] = 255;
-    }
-  };
-  for (let i = 0; i < 64; i++) {
-    if (!patch[i]) continue;
-    const c = i % 8, r = i >> 3, rgb = hexToRgb(patch[i]);
-    const x0 = cx + (c - cx) * w + cfg.offsetX, x1 = cx + (c + 1 - cx) * w + cfg.offsetX;
-    const y0 = cy + (r - cy) * h + cfg.offsetY, y1 = cy + (r + 1 - cy) * h + cfg.offsetY;
-    // Which layer(s): 'top' paints both, so a translucent or patterned hat layer can never hide the mouth.
-    let inner = true, outer = false;
-    if (cfg.layer === 'top') outer = showOuter;
-    else if (cfg.layer === 'outer') { outer = showOuter; inner = !showOuter; }
-    else if (cfg.layer === 'auto') { outer = showOuter && texel(orig, Math.round((40 + c) * orig.width / 64), Math.round((8 + r) * orig.width / 64))[3] >= 128; inner = !outer; }
-    if (inner) fill(8, 8, x0, y0, x1, y1, rgb);
-    if (outer) fill(40, 8, x0, y0, x1, y1, rgb);
-  }
-}
-
 /** Paint a patch into a copy of the skin. colFilter limits which columns are applied. */
 function applyPatch(data, orig, s, patch, showOuter, colFilter) {
   if (!patch) return;
@@ -105,24 +49,18 @@ function applyPatch(data, orig, s, patch, showOuter, colFilter) {
  * Skin pixels for one expression state.
  * state: { eyeR: bool (character's right eye = left half of grid), eyeL: bool, mouth: 0|1|2 }
  */
-export function composeState(skin, settings, state, plain = false) {
+export function composeState(skin, settings, state) {
   const src = skin.data, s = skin.scale, showOuter = settings.model.showOuter;
-  let out = new ImageData(new Uint8ClampedArray(src.data), src.width, src.height);
+  const out = new ImageData(new Uint8ClampedArray(src.data), src.width, src.height);
   const P = settings.face.patches || {};
   applyPatch(out, src, s, P.neutral, showOuter);
   if (state.eyeR) applyPatch(out, src, s, P.blink, showOuter, (c) => c < 4);
   if (state.eyeL) applyPatch(out, src, s, P.blink, showOuter, (c) => c >= 4);
   if (state.mouth) {
     const p = state.mouth === 2 && !isEmpty(P.mouthLoud) ? P.mouthLoud : P.mouthQuiet;
-    if (plain) applyPatch(out, src, s, p, showOuter);   // the pixel editor shows the raw painted grid
-    else {
-      const S = composeScale(skin, settings);
-      out = upscale(out, S / s);
-      applyMouth(out, src, S, p, P, showOuter, mouthCfg(settings));
-      return out;
-    }
+    applyPatch(out, src, s, p, showOuter);
   }
-  return plain ? out : upscale(out, composeScale(skin, settings) / s);
+  return out;
 }
 
 /** The visible front face (8s × 8s texels) of composed skin data, as ImageData. */

@@ -1,5 +1,4 @@
 # Minecraft VTuber Studio (tiếng Việt)
-## Original Project: https://github.com/niam-n/minecraft-vtuber
 
 Theo dõi khuôn mặt, mắt, miệng, đầu, tay và cánh tay bằng webcam để điều khiển nhân vật 3D voxel dựng từ skin Minecraft.
 Giao diện studio tiếng Việt, tông trắng – hồng Sakura. Nhân vật Minecraft giữ nguyên diện mạo gốc.

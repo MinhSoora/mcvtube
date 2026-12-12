@@ -15,7 +15,6 @@ import { fetchState, fetchBackground, uploadBackground, deleteBackground, Link, 
 import { prepareSkin, loadImage } from './skin.js';
 import { t, translatePage } from './i18n.js';
 import { camQuat } from './camtilt.js';
-import { Dropdown, field, el } from './widgets.js';
 import { encodeShare, decodeShare, codeFromHash } from './share.js';
 
 const $ = (id) => document.getElementById(id);
@@ -159,7 +158,6 @@ class App {
     s.scene.camera = this.stage.getCamera();
     s.tracking.deviceId = ''; s.audio.deviceId = '';
     s.tracking.autoStart = s.audio.autoStart = false;
-    s.scene.background = 'transparent'; s.obs.transparent = true;   // the OBS page needs no background / chroma key
     const cam = this.tracker.stream?.getVideoTracks()[0]?.label || '';
     const code = await encodeShare({ v: 1, settings: s, skin: this.skin.dataURL, cam, mic: this.mic.running || this.settings.audio.autoStart });
     return `${location.origin}/obs#c=${code}`;
@@ -173,100 +171,40 @@ class App {
   }
   async openObsPage() { window.open(await this.buildObsUrl(), '_blank'); }
 
-  /** Per-source settings made in OBS's Interact window; kept in this browser source's own storage, over the link's setup. */
-  get obsPrefs() {
-    if (!this._obsPrefs) { try { this._obsPrefs = JSON.parse(localStorage.getItem('mcvt.obsPrefs') || '{}'); } catch { this._obsPrefs = {}; } }
-    return this._obsPrefs;
-  }
-  setObsPref(patch) {
-    Object.assign(this.obsPrefs, patch);
-    try { localStorage.setItem('mcvt.obsPrefs', JSON.stringify(this.obsPrefs)); } catch { /* storage blocked */ }
-    this.applyObsPrefs();
-  }
-  applyObsPrefs() {
-    const p = this.obsPrefs, s = this.settings, tr = s.tracking;
-    if (p.mirror != null) tr.mirror = p.mirror;
-    for (const k of ['camYaw', 'camPitch', 'camRoll']) if (p[k] != null) tr[k] = p[k];
-    this.applyTilt();
-    if (p.scale != null && s.model.scale !== p.scale) { s.model.scale = p.scale; if (this.avatar) this.rebuildModel(); }
-    s.obs.transparent = true;            // the OBS page is always transparent: no background, no chroma key
-    s.scene.background = 'transparent';
-    if (this.stage) this.applyScene();
-  }
-
-  /** The /obs settings panel. Self-drawn widgets, because OBS Interact cannot open native dropdowns or colour pickers. */
-  buildObsPanel() {
-    const panel = $('obs-panel'), gear = $('obs-gear'), inObs = !!window.obsstudio, p = this.obsPrefs;
-    panel.innerHTML = '';
-    const status = el('div', 'w-status'); status.id = 'obs-status';
-    const close = el('button', 'w-close', '✕'); close.type = 'button'; close.onclick = () => { panel.hidden = true; this._obsPanelShown = false; };
-    panel.append(el('div', 'w-title', t('obs.panelTitle')), close, status);
-
-    // camera
-    this.obsCamDd = new Dropdown({ options: [{ value: '', label: t('cam.default') }], value: p.cam || '', onChange: (v) => { this.setObsPref({ cam: v }); this.settings.tracking.deviceId = v; this.startCamera(); } });
-    const retry = el('button', 'w-btn', t('obs.retry')); retry.type = 'button'; retry.onclick = () => this.ensureCamera();
-    const camRow = el('div', 'w-row'); camRow.append(this.obsCamDd.root, retry);
-    panel.append(field(t('obs.camera'), camRow));
-
-    // mirror + sliders (native range / checkbox inputs do work in Interact)
-    const mir = el('input'); mir.type = 'checkbox'; mir.checked = this.settings.tracking.mirror;
-    mir.onchange = () => this.setObsPref({ mirror: mir.checked });
-    const mirLab = el('label', 'w-check'); mirLab.append(mir, ' ' + t('trk.mirror'));
-    panel.append(mirLab);
-    const slider = (label, key, min, max, step, get, fmt = (v) => v) => {
-      const r = el('input'); r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = get();
-      const val = el('span', 'w-val', fmt(get()));
-      r.oninput = () => { val.textContent = fmt(+r.value); this.setObsPref({ [key]: +r.value }); };
-      const row = el('div', 'w-row'); row.append(r, val);
-      panel.append(field(label, row));
-      return r;
-    };
-    const tr = this.settings.tracking;
-    this._obsSliders = [
-      slider(t('trk.camYaw'), 'camYaw', -80, 80, 0.5, () => tr.camYaw),
-      slider(t('trk.camPitch'), 'camPitch', -60, 60, 0.5, () => tr.camPitch),
-      slider(t('trk.camRoll'), 'camRoll', -60, 60, 0.5, () => tr.camRoll),
-    ];
-    slider(t('model.scale'), 'scale', 0.3, 3, 0.05, () => this.settings.model.scale, (v) => (+v).toFixed(2));
-    const auto = el('button', 'w-btn', t('trk.camAuto')); auto.type = 'button';
-    auto.onclick = () => {
-      this.calibrateCamera();
-      ['camYaw', 'camPitch', 'camRoll'].forEach((k, i) => { this._obsSliders[i].value = tr[k]; this._obsSliders[i].nextSibling.textContent = tr[k]; this.setObsPref({ [k]: tr[k] }); });
-    };
-    panel.append(auto, el('div', 'w-hint', t('obs.panelHint')));
-
-    this.obsPanelUpdate = async (cams) => {
-      try { cams ||= await FaceTracker.cameras(); } catch { cams = []; }
-      this.obsCamDd.set([{ value: '', label: t('cam.default') }, ...cams.map((c, i) => ({ value: c.deviceId, label: c.label || t('cam.n', { n: i + 1 }) }))], p.cam || '');
-      if (inObs && this.tracker.running && !this._obsPanelShown) panel.hidden = true;   // stay out of the way once it works
-    };
-    // Inside OBS the panel is opened from an invisible gear in the top-left corner (only reachable via Interact).
-    gear.hidden = false;
-    gear.onclick = () => { panel.hidden = !panel.hidden; this._obsPanelShown = !panel.hidden; if (!panel.hidden) this.obsPanelUpdate(); };
-    panel.hidden = false;
-  }
-
   /** /obs: own webcam tracking, no UI. Camera/mic permission is granted automatically inside OBS. */
   async initObs() {
     this.setupBackgroundTicks();
-    this.buildObsPanel();
-    this.settings.tracking.deviceId = this.obsPrefs.cam || '';
-    this.applyObsPrefs();
+    const panel = $('obs-panel'), sel = $('obs-cam');
+    const inObs = !!window.obsstudio;
+    const store = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
+    const saved = () => { try { return localStorage.getItem('mcvt.obsCam') || ''; } catch { return ''; } };
+    this.obsPanelUpdate = async (cams) => {
+      try { cams ||= await FaceTracker.cameras(); } catch { cams = []; }
+      sel.innerHTML = '';
+      sel.append(new Option(t('cam.default'), ''));
+      cams.forEach((c, i) => sel.append(new Option(c.label || t('cam.n', { n: i + 1 }), c.deviceId)));
+      sel.value = saved();
+      panel.hidden = inObs && this.tracker.running;   // inside OBS stay out of the way once it works
+    };
+    sel.onchange = () => { store('mcvt.obsCam', sel.value); this.settings.tracking.deviceId = sel.value; this.startCamera(); };
+    $('obs-retry').onclick = () => this.ensureCamera();
+    panel.hidden = false;
 
     this.trackerReady = this.tracker.init().then(() => this.applyArms()).catch((e) => { console.error(e); this.status(t('status.trackLoadFail', { msg: e.message }), 'err'); throw e; });
+    this.settings.tracking.deviceId = saved();
     this.status(t('status.starting'), 'warn');
     if (this.shared?.mic) this.startMic();
     await this.ensureCamera();
     let ok = this.tracker.running;
     // First run: pick the camera the link was made with (device ids differ between browsers, names do not).
     const want = (this.shared?.cam || '').toLowerCase();
-    if (ok && want && !this.obsPrefs.cam) {
+    if (ok && want && !saved()) {
       const cams = await FaceTracker.cameras();
       const hit = cams.find((c) => c.label.toLowerCase() === want);
       const cur = this.tracker.stream?.getVideoTracks()[0]?.getSettings().deviceId;
       if (hit && hit.deviceId !== cur) { this.settings.tracking.deviceId = hit.deviceId; ok = await this.startCamera(); }
     }
-    this.obsPanelUpdate?.();
+    this.obsPanelUpdate();
   }
 
   // ---------------------------------------------------------------- OBS link
@@ -471,8 +409,6 @@ class App {
     this.save();
     return true;
   }
-  /** Mouth size / position / layer changed: rebuild the heads and the editor preview. */
-  applyMouth() { this.avatar.invalidateFaces(); this.save(); }
   applyLighting() { this.stage.applyLighting(this.settings); }
   applyScene() {
     // In OBS the background is usually transparent so the model sits on top of your scene.
